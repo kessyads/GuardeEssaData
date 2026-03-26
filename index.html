@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite Interativo</title>
+  <style>
+    :root {
+      --bg: #f4eee7;
+      --paper-shadow: rgba(93, 73, 58, 0.14);
+      --envelope: #e7d5c7;
+      --envelope-dark: #dcc5b4;
+      --envelope-light: #f0e3d9;
+      --seal: #cda98f;
+      --seal-dark: #b99073;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, rgba(255,255,255,0.68), transparent 34%), var(--bg);
+      overflow: hidden;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+    }
+
+    .stage {
+      width: min(100%, 520px);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .invitation-scene {
+      position: relative;
+      width: 100%;
+      height: min(92vh, 840px);
+      min-height: 640px;
+    }
+
+    /* CONVITE (COMEÇA TOTALMENTE ESCONDIDO) */
+    .invite-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+      transition: opacity 0.5s ease 0.6s, transform 0.9s cubic-bezier(.22,.8,.22,1) 0.6s;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .invite-image {
+      display: block;
+      width: min(100%, 520px);
+      max-width: 100%;
+      max-height: calc(100vh - 32px);
+      object-fit: contain;
+      border-radius: 22px;
+      box-shadow: 0 24px 54px var(--paper-shadow);
+      background: white;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease 0.6s;
+    }
+
+    /* ENVELOPE */
+    .envelope-wrap {
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      width: min(100%, 400px);
+      aspect-ratio: 1 / 0.74;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.5s ease 1s, transform 0.9s cubic-bezier(.22,.8,.22,1) 0.9s;
+      z-index: 4;
+    }
+
+    .envelope-base,
+    .envelope-front,
+    .envelope-flap,
+    .seal {
+      position: absolute;
+    }
+
+    .envelope-base {
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #efdfd4 0%, var(--envelope) 100%);
+      overflow: hidden;
+      box-shadow: 0 20px 34px rgba(99, 73, 57, 0.14);
+    }
+
+    .envelope-inner {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent 38%);
+      clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .envelope-front {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 72%;
+      background: linear-gradient(180deg, var(--envelope) 0%, #e1cdbe 100%);
+      clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+      z-index: 3;
+    }
+
+    .envelope-flap {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(.22,.8,.22,1);
+      z-index: 5;
+    }
+
+    .envelope-flap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--envelope-light) 0%, var(--envelope-dark) 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      backface-visibility: hidden;
+    }
+
+    .seal {
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle at 30% 30%, #debea6 0%, var(--seal) 55%, var(--seal-dark) 100%);
+      color: #fff8f3;
+      font-size: 1.08rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(104, 73, 52, 0.2);
+      z-index: 6;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+
+    .seal:hover { transform: translate(-50%, -50%) scale(1.03); }
+    .seal:active { transform: translate(-50%, -50%) scale(0.98); }
+
+    /* ESTADO ABERTO */
+    .invitation-scene.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .invitation-scene.open .seal {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .invitation-scene.open .envelope-wrap {
+      opacity: 0;
+      transform: translate(-50%, -47%) scale(0.97);
+      pointer-events: none;
+    }
+
+    .invitation-scene.open .invite-frame {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .invitation-scene.open .invite-image {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+
+      .invitation-scene {
+        height: 100vh;
+        min-height: 100vh;
+      }
+
+      .invite-image {
+        width: min(100%, 94vw);
+        max-height: calc(100vh - 20px);
+        border-radius: 18px;
+      }
+
+      .envelope-wrap {
+        width: min(100%, 360px);
+        top: 64%;
+      }
+
+      .seal {
+        width: 70px;
+        height: 70px;
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <section class="invitation-scene" id="scene">
+
+      <!-- CONVITE (IMAGEM EXTERNA) -->
+      <div class="invite-frame">
+        <img class="invite-image" src="assets/convite.jpeg" alt="Convite" />
+      </div>
+
+      <!-- ENVELOPE -->
+      <div class="envelope-wrap">
+        <div class="envelope-base">
+          <div class="envelope-inner"></div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+        <button class="seal" id="openButton">Abrir</button>
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const btn = document.getElementById('openButton');
+
+    btn.addEventListener('click', () => {
+      scene.classList.add('open');
+    });
+  </script>
+</body>
+</html>
